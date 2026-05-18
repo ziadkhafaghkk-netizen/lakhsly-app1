@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lakhsly - AI Summarization Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --line-blue: #C8D8E8;
+    --ink: #1A2332;
+    --accent: #2D6A9F;
+    --accent-warm: #E8734A;
+    --accent-green: #4A8C6F;
+    --margin-red: #E85A4F;
+    --paper: #FDFAF4;
+    --shadow: rgba(26,35,50,0.12);
+    --gold: #C9A84C;
+  }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+ .lined-bg {
+    position: fixed;
+    inset: 0;
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(transparent, transparent 31px, var(--line-blue) 31px, var(--line-blue) 32px),
+      linear-gradient(90deg, transparent 68px, var(--margin-red) 68px, var(--margin-red) 70px, transparent 70px);
+    z-index: -1;
+    opacity: 0.6;
+  }
+
+ .lined-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  header {
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    border-bottom: 2px solid var(--line-blue);
+  }
+
+ .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    direction: ltr;
+  }
+
+ .logo-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(45,106,159,0.35);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+ .logo-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(transparent, transparent 7px, rgba(255,255,255,0.15) 7px, rgba(255,255,255,0.15) 8px);
+  }
+
+ .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+ .logo-name span { color: var(--accent); }
+
+ .logo-tagline {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--accent-warm);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+ .engineer-badge {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+
+ .engineer-badge.eng-label {
+    color: var(--gold);
+    display: block;
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  nav {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  nav a:hover { opacity: 1; }
+
+ .hero {
+    max-width: 900px;
+    margin: 80px auto 60px;
+    padding: 0 48px;
+    text-align: center;
+  }
+
+ .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(45,106,159,0.1);
+    border: 1px solid rgba(45,106,159,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  h1.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 7vw, 76px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 24px;
+    letter-spacing: -2px;
+  }
+
+  h1.hero-title.highlight {
+    color: var(--accent);
+    position: relative;
+    display: inline-block;
+  }
+
+ .hero-sub {
+    font-size: 18px;
+    color: var(--ink);
+    opacity: 0.65;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 40px;
+    font-family: 'Amiri', serif;
+  }
+
+ .upload-card {
+    background: var(--paper);
+    border: 2px dashed var(--accent);
+    border-radius: 20px;
+    padding: 48px 40px;
+    max-width: 700px;
+    margin: 0 auto 60px;
+    box-shadow: 0 8px 40px var(--shadow), 4px 4px 0 var(--line-blue);
+  }
+
+ .upload-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--accent), #1A4A7A);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 6px 20px rgba(45,106,159,0.4);
+  }
+
+ .upload-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+ .upload-desc {
+    font-size: 14px;
+    color: var(--ink);
+    opacity: 0.6;
+    margin-bottom: 28px;
+    font-family: 'Amiri', serif;
+  }
+
+ .upload-types {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+ .type-pill {
+    background: white;
+    border: 1.5px solid var(--line-blue);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+ .upload-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(45,106,159,0.35), 2px 3px 0 #1A4A7A;
+    transition: all 0.2s;
+  }
+
+ .upload-btn:hover {
+    background: #1A4A7A;
+    transform: translateY(-1px);
+  }
+
+ .text-input-section {
+    max-width: 700px;
+    margin: 0 auto 60px;
+  }
+
+ .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-warm);
+    margin-bottom: 12px;
+    padding-right: 16px;
+  }
+
+ .text-notebook {
+    background: var(--paper);
+    border-radius: 16px;
+    box-shadow: 0 6px 30px var(--shadow), 3px 3px 0 var(--line-blue);
+    overflow: hidden;
+    border: 1.5px solid var(--line-blue);
+  }
+
+ .notebook-header {
+    background: var(--ink);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    direction: ltr;
+  }
+
+ .dot { width: 10px; height: 10px; border-radius: 50%; }
+ .dot-r { background: #E85A4F; }
+ .dot-y { background: #F0C040; }
+ .dot-g { background: #4A8C6F; }
+
+ .notebook-label {
+    color: rgba(255,255,255,0.4);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    margin-right: auto;
+  }
+
+  textarea.notebook-input {
+    width: 100%;
+    min-height: 180px;
+    background: var(--paper);
+    border: none;
+    padding: 24px 28px;
+    font-size: 16px;
+    font-family: 'Amiri', serif;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    direction: rtl;
+    line-height: 2;
+    background-image: repeating-linear-gradient(transparent, transparent 31px, var(--line-blue) 31px, var(--line-blue) 32px);
+  }
+
+ .notebook-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--line-blue);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+ .char-count { font-size: 12px; color: var(--ink); opacity: 0.4; }
+
+ .summarize-btn {
+    background: linear-gradient(135deg, var(--accent-warm), #C05A30);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(232,115,74,0.4), 2px 2px 0 #9A3A10;
+    transition: all 0.2s;
+  }
+
+ .summarize-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+ .output-section {
+    max-width: 700px;
+    margin: 0 auto 80px;
+    display: none;
+  }
+
+ .output-section.visible { display: block; }
+
+ .output-card {
+    background: var(--paper);
+    border-radius: 16px;
+    box-shadow: 0 8px 40px var(--shadow), 3px 3px 0 rgba(74,140,111,0.3);
+    border: 1.5px solid rgba(74,140,111,0.3);
+    overflow: hidden;
+  }
+
+ .output-header {
+    background: var(--accent-green);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+ .output-header-title {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+  }
+
+ .output-body {
+    padding: 28px;
+    direction: rtl;
+    background-image: repeating-linear-gradient(transparent, transparent 31px, var(--line-blue) 31px, var(--line-blue) 32px);
+  }
+
+ .output-text {
+    font-family: 'Amiri', serif;
+    font-size: 18px;
+    line-height: 2;
+    color: var(--ink);
+  }
+
+ .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 20px 0;
+  }
+
+ .loading-dots span {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+ .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+ .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-8px); opacity: 1; }
+  }
+
+ .output-actions {
+    padding: 14px 24px;
+    border-top: 1px solid var(--line-blue);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+ .action-btn {
+    background: white;
+    border: 1.5px solid var(--line-blue);
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+ .action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(45,106,159,0.05);
+  }
+
+  footer {
+    border-top: 2px solid var(--line-blue);
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    direction: ltr;
+  }
+
+ .footer-left {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+ .footer-left span { color: var(--accent); }
+
+ .footer-credit {
+    font-size: 11px;
+    color: var(--ink);
+    opacity: 0.45;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+ .hero,.upload-card,.text-input-section {
+    animation: fadeUp 0.7s ease both;
+  }
+
+  @media (max-width: 700px) {
+    header { padding: 16px 20px; }
+   .hero { padding: 0 20px; margin-top: 40px; }
+   .upload-card { margin: 0 20px 40px; }
+   .text-input-section { margin: 0 20px 40px; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lined-bg"></div>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="4" y="6" width="20" height="16" rx="2" stroke="white" stroke-width="2"/>
+        <line x1="8" y1="11" x2="20" y2="11" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="8" y1="14" x2="20" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="8" y1="17" x2="15" y2="17" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="22" cy="20" r="4" fill="#E8734A"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">Lakh<span>sly</span></div>
+      <div class="logo-tagline">AI Summarizer</div>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#">الرئيسية</a>
+    <a href="#">كيف يعمل</a>
+    <a href="#">عن المشروع</a>
+  </nav>
+
+  <div class="engineer-badge">
+    <span class="eng-label">إنشاء</span>
+    ENG / ZIAD KHAFAGH
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">منصة التلخيص الذكي</div>
+  <h1 class="hero-title">
+    لخّص أي نص<br>بـ<span class="highlight">ذكاء</span> حقي
+  </h1>
+  <p class="hero-sub">
+    ارفع ملفاتك أو الصق نصك وسيلخصها Lakhsly بدقة واحترافية في ثوانٍ
+  </p>
+</div>
+
+<div class="upload-card" id="dropZone">
+  <div class="upload-icon">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <path d="M16 22V12M16 12L12 16M16 12L20 16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M8 22H6C4.895 22 4 21.105 4 20V8C4 6.895 4.895 6 6 6H20C21.105 6 22 6.895 22 8V10" stroke="white" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="upload-title">ارفع ملفك هنا</div>
+  <div class="upload-desc">PDF · Word · TXT</div>
+  <div class="upload-types">
+    <span class="type-pill">PDF</span>
+    <span class="type-pill">DOCX</span>
+    <span class="type-pill">TXT</span>
+  </div>
+  <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+    📎 اختر ملف
+  </button>
+  <input type="file" id="fileInput" style="display:none" accept=".pdf,.doc,.docx,.txt" onchange="handleFile(this)">
+</div>
+
+<div class="text-input-section" style="max-width:700px;margin:0 auto 40px;padding:0 48px">
+  <div class="section-label">أو الصق نصك مباشرة</div>
+  <div class="text-notebook">
+    <div class="notebook-header" dir="ltr">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="notebook-label">النص المراد تلخيصه</span>
+    </div>
+    <textarea class="notebook-input" id="inputText" placeholder="الصق نصك هنا..." oninput="updateCount()"></textarea>
+    <div class="notebook-footer">
+      <span class="char-count" id="charCount">0 حرف</span>
+      <button class="summarize-btn" id="summarizeBtn" onclick="summarize()">
+        ✨ لخّص الآن
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="output-section" id="outputSection" style="max-width:700px;margin:0 auto 60px;padding:0 48px">
+  <div class="section-label">الملخص</div>
+  <div class="output-card">
+    <div class="output-header">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M9 2L10.5 6.5H15.5L11.5 9.5L13 14L9 11L5 14L6.5 9.5L2.5 6.5H7.5L9 2Z" fill="white"/>
+      </svg>
+      <span class="output-header-title">الملخص الذكي</span>
+    </div>
+    <div class="output-body">
+      <div class="output-text" id="outputText"></div>
+    </div>
+    <div class="output-actions">
+      <button class="action-btn" onclick="copyOutput()">📋 نسخ</button>
+      <button class="action-btn" onclick="resetAll()">🔄 ملخص جديد</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-left">Lakh<span>sly</span></div>
+  <div class="footer-credit">إنشاء · ENG / ZIAD KHAFAGH</div>
+</footer>
+
+<script>
+  function updateCount() {
+    const text = document.getElementById('inputText').value;
+    document.getElementById('charCount').textContent = text.length.toLocaleString('ar') + ' حرف';
+  }
+
+  function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    if (file.type === 'text/plain') {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('inputText').value = e.target.result;
+        updateCount();
+      };
+      reader.readAsText(file, 'UTF-8');
+    } else {
+      alert('حاليا يدعم TXT فقط. لـ PDF و DOCX هنضيفها في الخطوة الجاية');
+    }
+  }
+
+  async function summarize() {
+    const text = document.getElementById('inputText').value.trim();
+    if (!text || text.length < 20) {
+      alert('من فضلك أدخل نصاً كافياً للتلخيص (20 حرف على الأقل)');
+      return;
+    }
+
+    const btn = document.getElementById('summarizeBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري التلخيص...';
+
+    const outputSection = document.getElementById('outputSection');
+    const outputText = document.getElementById('outputText');
+
+    outputSection.classList.add('visible');
+    outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    outputText.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+    try {
+      const response = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'حدث خطأ في الخادم');
+      }
+
+      const summary = data.summary;
+      outputText.innerHTML = '';
+      let i = 0;
+      const words = summary.split(' ');
+      const interval = setInterval(() => {
+        if (i < words.length) {
+          outputText.textContent += (i > 0? ' : '') + words[i];
+          i++;
+        } else {
+          clearInterval(interval);
+        }
+      }, 40);
+
+    } catch (err) {
+      outputText.textContent = 'حدث خطأ: ' + err.message;
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '✨ لخّص الآن';
+  }
+
+  function copyOutput() {
+    const text = document.getElementById('outputText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      const oldText = btn.textContent;
+      btn.textContent = '✅ تم النسخ';
+      setTimeout(() => btn.textContent = oldText, 2000);
+    });
+  }
+
+  function resetAll() {
+    document.getElementById('inputText').value = '';
+    document.getElementById('outputSection').classList.remove('visible');
+    updateCount();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
